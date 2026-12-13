@@ -6,13 +6,14 @@ Replace every "Write here" line. Look at the assignment, Part 6, for examples.
 Write rules about HOW to work. Do not write features here: features go in specs. -->
 
 ## 1. About the project
-<!-- 2 or 3 lines: what is this app, and who uses it? -->
-Write here
+A welfare desk in Karachi gives free monthly ration to families who need it. Today they use a register and WhatsApp, so some families take ration twice, stock runs out without warning, and nobody knows how many families were helped. You will build their web app.
 
 ## 2. Tech and folders
-<!-- Which tools? Which folder holds what? -->
-- Next.js (App Router) with TypeScript. Tests with Vitest.
-- Write here: what goes in app/, lib/, tests/ and specs/
+Folder	Purpose
+app/	Application pages and UI
+lib/	Business logic and rules
+tests/	Automated tests
+specs/	Feature specifications, plans and tasks
 
 ## 3. Commands
 - Install: `npm install`
@@ -21,28 +22,53 @@ Write here
 - Check the build: `npm run build`
 
 ## 4. How we work
-<!-- The order AI must follow. Example: read the spec first, one task at a time, stop after each task. -->
-- Write here
+Read the feature's Spec.md, Plan.md and Tasks.md first.
+Do not start coding before reviewing all three files.
+Complete one task at a time.
+Ask for approval before making decisions not defined in the specifications.
+Stop after completing each task and report the result.
 
 ## 5. Code rules
-<!-- Example: keep business rules in lib/ only. Small functions. Simple names. -->
-- Write here
+Use small functions with clear names.
+Avoid unnecessary code duplication.
+Do not install new libraries without asking for approval.
+Keep business logic separate from UI code.
 
 ## 6. Testing rules
-<!-- Example: every rule in the spec has a test. Never delete or skip a test to make it pass. -->
-- Write here
+Every acceptance criterion must have a corresponding test.
+Use the rule ID in test names.
+Test both valid and invalid inputs.
+Run relevant tests after completing each task.
+Do not claim tests passed unless they actually pass.
+Never delete, skip, or weaken existing tests without explicit approval.
 
 ## 7. Git rules
-<!-- Example: one branch per feature. Never push straight to main. Commit message style. -->
-- Write here
+Never commit directly to main.
+Create a separate branch for each feature.
+Use clear commit messages.
+Review changes before creating a pull request.
+Merge changes through pull requests only.
 
 ## 8. Safety and data
-<!-- Example: made-up data only. Never show a full CNIC. Ask before installing a package or deleting a file. -->
-- Write here
+- Use only fictional data in examples and tests.
+- Never display a family's full CNIC. Always use the masked format: 42101-*******-1.
+- Do not expose personal information unnecessarily.
+- Do not install new packages without asking for approval.
+- Do not delete files or existing data without asking for approval.
+- Validate all user inputs before saving data.
+- Never modify or delete existing family records without following the defined permissions.
+- Never expose, hardcode, or commit secrets, API keys, passwords, or credentials.
 
 ## 9. A task is done when
 <!-- Your checklist. Example: tests pass, build passes, tasks.md ticked. -->
-- Write here
+- The implementation matches the approved specification and plan.
+- All acceptance criteria for the task are implemented.
+- Relevant automated tests pass.
+- No existing tests are broken.
+- The application builds successfully.
+- The completed task is marked as done in Tasks.md.
+- Changes are reviewed and reported before creating a pull request.
+
 
 ## 10. Function names (do not change)
 The lead's tests use these. They are written in `lib/ration-desk.ts`.
