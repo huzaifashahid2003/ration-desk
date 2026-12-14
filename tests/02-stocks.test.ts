@@ -1,39 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createRationDesk } from "@/lib/ration-desk";
-import type { FamilyInput, Item, Result } from "@/lib/ration-desk";
+import {
+  createRationDesk,
+  getPackageForFamilySize,
+  ITEM_UNITS,
+} from "@/lib/ration-desk";
+import type { Item } from "@/lib/ration-desk";
 
-const eligibleFamily = (
+const expectPackageForFamilySize = (
   members: number,
-  cnic = "42101-1234567-1",
-): FamilyInput => ({
-  name: "Amina Khan",
-  cnic,
-  phone: "03001234567",
-  area: "Korangi",
-  members,
-  income: members * 8000,
-});
-
-const fullStock = (desk: ReturnType<typeof createRationDesk>, flour = 20) => {
-  for (const [item, quantity] of [
-    ["flour", flour],
-    ["rice", 10],
-    ["sugar", 4],
-    ["oil", 4],
-    ["daal", 4],
-  ] as [Item, number][]) {
-    desk.addStock(item, quantity);
-  }
-};
-
-const expectDistributionPackage = (
-  result: Result<{ slip: string; package: Record<Item, number> }>,
   expectedPackage: Record<Item, number>,
 ) => {
-  expect(result.ok).toBe(true);
-  if (result.ok) {
-    expect(result.package).toEqual(expectedPackage);
-  }
+  expect(getPackageForFamilySize(members)).toEqual(expectedPackage);
 };
 
 describe("Stocks", () => {
@@ -49,10 +26,11 @@ describe("Stocks", () => {
     });
   });
 
-  it("R11-b: initializes oil at 0 litres", () => {
+  it("R11-b: initializes oil at 0 and identifies its unit as litres", () => {
     const desk = createRationDesk();
 
     expect(desk.getStock().oil).toBe(0);
+    expect(ITEM_UNITS.oil).toBe("litres");
   });
 
   it("R12-a: adds 12 kg to 40 kg of flour", () => {
@@ -94,12 +72,8 @@ describe("Stocks", () => {
     expect(desk.getStock().oil).toBe(4);
   });
 
-  it("R13-a: gives a 1-member family the Small package", () => {
-    const desk = createRationDesk();
-    desk.registerFamily(eligibleFamily(1));
-    fullStock(desk, 10);
-
-    expectDistributionPackage(desk.distribute("42101-1234567-1", "2026-12-14"), {
+  it("R13-a: calculates the Small package for 1 member without distribution", () => {
+    expectPackageForFamilySize(1, {
       flour: 10,
       rice: 5,
       sugar: 2,
@@ -108,12 +82,8 @@ describe("Stocks", () => {
     });
   });
 
-  it("R13-b: gives a 4-member family the Small package", () => {
-    const desk = createRationDesk();
-    desk.registerFamily(eligibleFamily(4));
-    fullStock(desk, 10);
-
-    expectDistributionPackage(desk.distribute("42101-1234567-1", "2026-12-14"), {
+  it("R13-b: calculates the Small package for 4 members without distribution", () => {
+    expectPackageForFamilySize(4, {
       flour: 10,
       rice: 5,
       sugar: 2,
@@ -122,12 +92,8 @@ describe("Stocks", () => {
     });
   });
 
-  it("R13-c: gives a 5-member family the Large package", () => {
-    const desk = createRationDesk();
-    desk.registerFamily(eligibleFamily(5));
-    fullStock(desk, 20);
-
-    expectDistributionPackage(desk.distribute("42101-1234567-1", "2026-12-14"), {
+  it("R13-c: calculates the Large package for 5 members without distribution", () => {
+    expectPackageForFamilySize(5, {
       flour: 20,
       rice: 10,
       sugar: 4,
@@ -136,12 +102,8 @@ describe("Stocks", () => {
     });
   });
 
-  it("R13-d: gives a 20-member family the Large package", () => {
-    const desk = createRationDesk();
-    desk.registerFamily(eligibleFamily(20));
-    fullStock(desk, 20);
-
-    expectDistributionPackage(desk.distribute("42101-1234567-1", "2026-12-14"), {
+  it("R13-d: calculates the Large package for 20 members without distribution", () => {
+    expectPackageForFamilySize(20, {
       flour: 20,
       rice: 10,
       sugar: 4,
@@ -150,68 +112,30 @@ describe("Stocks", () => {
     });
   });
 
-  it("R14-a: reports flour as low at 0 kg", () => {
+  it("R14-a (unconfirmed zero-only assumption): reports flour as low at 0 kg", () => {
     const desk = createRationDesk();
 
     expect(desk.getLowStockItems()).toContain("flour");
   });
 
-  it("R14-b: does not report flour as low at 1 kg", () => {
+  it("R14-b (unconfirmed zero-only assumption): does not report flour as low at 1 kg", () => {
     const desk = createRationDesk();
     desk.addStock("flour", 1);
 
     expect(desk.getLowStockItems()).not.toContain("flour");
   });
 
-  it("R14-c: does not report sugar as low at 2 kg", () => {
+  it("R14-c (unconfirmed zero-only assumption): does not report sugar as low at 2 kg", () => {
     const desk = createRationDesk();
     desk.addStock("sugar", 2);
 
     expect(desk.getLowStockItems()).not.toContain("sugar");
   });
 
-  it("R14-d: does not report oil as low at 1 litre", () => {
+  it("R14-d (unconfirmed zero-only assumption): does not report oil as low at 1 litre", () => {
     const desk = createRationDesk();
     desk.addStock("oil", 1);
 
     expect(desk.getLowStockItems()).not.toContain("oil");
-  });
-
-  it("R15-a: allows flour stock to reach 0", () => {
-    const desk = createRationDesk();
-    desk.registerFamily(eligibleFamily(1));
-    desk.addStock("flour", 10);
-    desk.addStock("rice", 5);
-    desk.addStock("sugar", 2);
-    desk.addStock("oil", 2);
-    desk.addStock("daal", 2);
-
-    expect(desk.distribute("42101-1234567-1", "2026-12-14").ok).toBe(true);
-    expect(desk.getStock().flour).toBe(0);
-  });
-
-  it("R15-b: rejects a rice update that would reach -1", () => {
-    const desk = createRationDesk();
-    desk.registerFamily(eligibleFamily(5));
-    desk.addStock("flour", 20);
-    desk.addStock("rice", 5);
-    desk.addStock("sugar", 4);
-    desk.addStock("oil", 4);
-    desk.addStock("daal", 4);
-
-    expect(desk.distribute("42101-1234567-1", "2026-12-14").ok).toBe(false);
-    expect(desk.getStock().rice).toBe(5);
-  });
-
-  it("R15-c: rejects removal from 0 kg of daal", () => {
-    const desk = createRationDesk();
-    desk.registerFamily(eligibleFamily(1));
-    desk.addStock("flour", 10);
-    desk.addStock("rice", 5);
-    desk.addStock("sugar", 2);
-    desk.addStock("oil", 2);
-
-    expect(desk.distribute("42101-1234567-1", "2026-12-14").ok).toBe(false);
-    expect(desk.getStock().daal).toBe(0);
   });
 });

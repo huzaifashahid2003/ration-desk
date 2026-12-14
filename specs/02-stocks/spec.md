@@ -18,7 +18,7 @@ Volunteers need to record ration stock as it arrives and see how much of each it
 - R11: The system tracks exactly flour (kg), rice (kg), sugar (kg), oil (litres) and daal (kg). Each item starts at 0.
 - R12: When stock arrives, a volunteer can add a whole-number quantity above 0 to an item.
 - R13: A family with 1 to 4 members receives the Small package: flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 2 kg. A family with 5 or more members receives the Large package: flour 20 kg, rice 10 kg, sugar 4 kg, oil 4 litres and daal 4 kg.
-- R14: The system shows a warning when an item is running low. For this draft, a warning is shown when the item's stock is 0 and is not shown when stock is 1 or more.
+- R14: The system shows a warning when an item is running low. **Unconfirmed draft assumption:** until the client confirms the threshold, this draft treats stock 0 as low and stock 1 or more as not low. This is not a client-approved threshold.
 - R15: Stock quantity must never be below 0.
 
 ## 4. Acceptance criteria
@@ -33,20 +33,21 @@ Volunteers need to record ration stock as it arrives and see how much of each it
 - R13-b: Given a family has 4 members, when its package is calculated, then it receives the Small package.
 - R13-c: Given a family has 5 members, when its package is calculated, then it receives the Large package of flour 20 kg, rice 10 kg, sugar 4 kg, oil 4 litres and daal 4 kg.
 - R13-d: Given a family has 20 members, when its package is calculated, then it receives the Large package.
-- R14-a: Given flour stock is 0 kg, when stock is viewed, then a low-stock warning is shown for flour.
-- R14-b: Given flour stock is 1 kg, when stock is viewed, then no low-stock warning is shown for flour.
-- R14-c: Given sugar stock is 2 kg and the Small package needs 2 kg, when stock is viewed, then no low-stock warning is shown by the 0-only threshold in R14.
-- R14-d: Given oil stock is 1 litre and the Small package needs 2 litres, when stock is viewed, then no low-stock warning is shown by the 0-only threshold in R14.
-- R15-a: Given flour stock is 10 kg, when a valid stock update would result in 0 kg, then the stock is allowed to reach 0 kg.
-- R15-b: Given rice stock is 5 kg, when a valid stock update would result in -1 kg, then it is rejected and rice stock remains 5 kg.
-- R15-c: Given daal stock is 0 kg, when a stock update tries to remove 1 kg, then it is rejected and daal stock remains 0 kg.
+- R14-a (provisional; unconfirmed zero-only assumption): Given flour stock is 0 kg, when stock is viewed, then a low-stock warning is shown for flour.
+- R14-b (provisional; unconfirmed zero-only assumption): Given flour stock is 1 kg, when stock is viewed, then no low-stock warning is shown for flour.
+- R14-c (provisional; unconfirmed zero-only assumption): Given sugar stock is 2 kg and the Small package needs 2 kg, when stock is viewed, then no low-stock warning is shown by the assumed 0-only threshold.
+- R14-d (provisional; unconfirmed zero-only assumption): Given oil stock is 1 litre and the Small package needs 2 litres, when stock is viewed, then no low-stock warning is shown by the assumed 0-only threshold.
+- R15-a (deferred to Feature 3: Distribution): Given flour stock is 10 kg and a 1-member family's package needs 10 kg, when that distribution is made, then flour stock is allowed to reach 0 kg.
+- R15-b (deferred to Feature 3: Distribution): Given rice stock is 9 kg and a 5-member family's package needs 10 kg, when that distribution would reduce rice stock to -1 kg, then it is refused and rice stock remains 9 kg.
+- R15-c (deferred to Feature 3: Distribution): Given daal stock is 0 kg and a 1-member family's package needs 2 kg, when that distribution is attempted, then it is refused and daal stock remains 0 kg.
 
 ## 5. Edge cases
 - All five stock quantities start independently at 0.
 - Adding 0, a negative number or a fractional quantity rejects the update and makes no change to stock.
 - The family-size package boundary is 4 members for Small and 5 members for the start of Large.
-- R14's low-stock threshold is not defined in the client brief. This draft assumes that 0 means running low; 1 or more is not low until client confirmation.
+- R14's low-stock threshold is not defined in the client brief. The 0-only threshold is an unconfirmed draft assumption, not an approved requirement.
 - A failed stock update makes no change to the other stock items.
+- R15 remains a binding non-negative-stock invariant. Its decrement scenarios above are deferred to Feature 3 because this feature has no stock-reduction operation.
 
 ## 6. Not included
 - Distribution and stock reduction by distributions
@@ -57,7 +58,8 @@ Volunteers need to record ration stock as it arrives and see how much of each it
 ## 7. Questions and client answers
 | Question | Client's answer |
 |---|---|
-| What exact quantity counts as “running low” for R14, and is that threshold the same for all five items? | No meeting answer was supplied. This spec assumes that 0 is low; client confirmation is needed. |
+| What exact quantity counts as “running low” for R14, and is that threshold the same for all five items? | No meeting answer was supplied. The zero-only threshold is an unconfirmed draft assumption, not client-approved. |
 
 ## 8. Change log
 - v1 (2026-12-14): first draft based on CLIENT-BRIEF.md.
+- v2 (2026-12-14): identified R14's threshold as unconfirmed and deferred R15 decrement scenarios to Feature 3.

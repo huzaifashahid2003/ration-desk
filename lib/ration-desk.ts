@@ -11,6 +11,13 @@
 
 export const AREAS = ["Naya Nazimabad", "Orangi", "Korangi", "Lyari", "Malir"] as const;
 export const ITEMS = ["flour", "rice", "sugar", "oil", "daal"] as const;
+export const ITEM_UNITS = {
+  flour: "kg",
+  rice: "kg",
+  sugar: "kg",
+  oil: "litres",
+  daal: "kg",
+} as const;
 
 export type Area = (typeof AREAS)[number];
 export type Item = (typeof ITEMS)[number];
@@ -58,6 +65,12 @@ export function maskCnic(cnic: string): string {
   const parts = cnic.split("-");
   if (parts.length !== 3) return cnic;
   return `${parts[0]}-${"*".repeat(parts[1].length)}-${parts[2]}`;
+}
+
+export function getPackageForFamilySize(
+  _members: number,
+): Record<Item, number> {
+  throw new Error("Package calculation is not implemented.");
 }
 
 /**
