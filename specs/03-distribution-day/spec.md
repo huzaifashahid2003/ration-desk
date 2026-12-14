@@ -42,6 +42,7 @@ Volunteers need to give the correct monthly ration to the right families and kee
 - R19-f: Given a 4-member eligible family needs flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 2 kg, and stock is flour 10 kg, rice 5 kg, sugar 1 kg, oil 2 litres and daal 2 kg, when the volunteer distributes, then it is refused, every stock quantity remains unchanged, no distribution record is created and no slip number is allocated or advanced.
 - R19-g: Given a 4-member eligible family needs flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 2 kg, and stock is flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 1 kg, when the volunteer distributes, then it is refused, every stock quantity remains unchanged, no distribution record is created and no slip number is allocated or advanced.
 - R19-h: Given a 5-member eligible family needs the Large package (flour 20 kg, rice 10 kg, sugar 4 kg, oil 4 litres and daal 4 kg) and stock has exactly those amounts, when the volunteer distributes, then it is accepted.
+- R19-i: Given a 3-member eligible family needs the Small package (flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 2 kg) and stock has exactly those amounts, when the volunteer distributes, then it is accepted.
 - R20-a: Given a 1-member eligible family needs flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 2 kg, and stock is respectively 11 kg, 6 kg, 3 kg, 3 litres and 3 kg, when the distribution succeeds, then the remaining stock is respectively 1 kg, 1 kg, 1 kg, 1 litre and 1 kg.
 - R21-a: Given no ration has been distributed in December 2026, an eligible 1-member family, and stock of flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 2 kg, when the family receives ration on `2026-12-01`, then its slip number is `1`.
 - R21-b: Given one 1-member family received ration on `2026-12-01` with slip `1`, a second eligible 1-member family, and one Small package remaining in stock (flour 10 kg, rice 5 kg, sugar 2 kg, oil 2 litres and daal 2 kg), when the second family receives ration on `2026-12-15`, then its slip number is `2`.
@@ -71,3 +72,4 @@ Volunteers need to give the correct monthly ration to the right families and kee
 ## 8. Change log
 - v1 (2026-12-14): first draft based on the client brief and supplied calendar-month and monthly-reset answers.
 - v2 (2026-12-14): verified R16-R21 against the client brief; clarified refusal invariants and stock sufficiency boundaries.
+- v3 (2026-12-14): added the family-size case just below the Small-package upper boundary.
