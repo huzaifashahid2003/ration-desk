@@ -1,9 +1,21 @@
-# Tasks: (feature name)
+# Tasks: Distribution Day
 
-- Plan: specs/(folder)/plan.md
+- Plan: specs/03-distribution-day/plan.md
 
 > Each task takes 30 minutes or less. Write tests before code. Tick [x] only when the check passes.
 
-- [ ] 1 (R_): ... | Files: ... | Done when: ...
-- [ ] 2 (R_): ... | Files: ... | Done when: ...
-- [ ] Last: run `npm test` and `npm run build`, set the spec status to Done | Done when: both are green
+- [ ] 1 (R16-a, R16-b): Write acceptance tests for eligible families just below and exactly at the Rs 8,000 per-person limit. | Files: `tests/03-distribution-day.test.ts` | Estimate: 20 min | Done when: separate tests assert Rs 7,999 and Rs 8,000 eligible families are accepted with sufficient stock.
+- [ ] 2 (R16-c, R16-d, R16-e, R16-f): Write refusal tests around both eligibility thresholds. | Files: `tests/03-distribution-day.test.ts` | Estimate: 25 min | Done when: separate tests cover Rs 8,001, Rs 11,999, Rs 12,000 and Rs 12,001, and each refusal leaves stock unchanged, creates no distribution record and allocates or advances no slip.
+- [ ] 3 (R17-a, R17-b): Write registered and unregistered CNIC tests. | Files: `tests/03-distribution-day.test.ts` | Estimate: 20 min | Done when: a registered eligible family can receive ration and an unregistered CNIC is refused with no stock, record or slip changes.
+- [ ] 4 (R18-a, R18-b, R18-c): Write first-month, repeated-month and month-boundary tests. | Files: `tests/03-distribution-day.test.ts` | Estimate: 25 min | Done when: tests cover `2026-12-01`, a refused repeat on `2026-12-31`, acceptance on `2027-01-01`, and repeat refusal after restoring saved data.
+- [ ] 5 (R19-a, R19-c, R19-h, R19-i): Write sufficient-stock and family-size package tests. | Files: `tests/03-distribution-day.test.ts` | Estimate: 25 min | Done when: tests cover exact Small and Large stock, all items one unit above need, and the package boundary explicitly: 3 members = Small, 4 members = Small, and 5 members = Large.
+- [ ] 6 (R19-b, R19-d, R19-e, R19-f, R19-g): Write one-item-short refusal tests. | Files: `tests/03-distribution-day.test.ts` | Estimate: 25 min | Done when: flour, oil, rice, sugar and daal each have a separate one-unit-short test asserting unchanged stock, no distribution record and no slip allocation or advancement.
+- [ ] 7 (R20-a): Write the exact package-deduction test. | Files: `tests/03-distribution-day.test.ts` | Estimate: 15 min | Done when: starting stock of 11 kg flour, 6 kg rice, 3 kg sugar, 3 litres oil and 3 kg daal leaves exactly 1 unit of each after a Small distribution.
+- [ ] 8 (R21-a, R21-b, R21-c): Write first, subsequent and monthly-reset slip tests. | Files: `tests/03-distribution-day.test.ts` | Estimate: 20 min | Done when: separate tests expect slips `1`, `2`, then `1` for the next month based on the distribution date.
+- [ ] 9 (R16, R17): Implement distribution eligibility and registered-family checks. | Files: `lib/ration-desk.ts` | Estimate: 25 min | Done when: only an eligible registered family passes these checks and refusal leaves stock, distribution history and slip numbering unchanged.
+- [ ] 10 (R19): Implement package selection and full stock sufficiency checks before mutation. | Files: `lib/ration-desk.ts` | Estimate: 30 min | Done when: Small and Large package requirements match the spec and any one-item shortage refuses with no state changes.
+- [ ] 11 (R18): Enforce one successful distribution per family per calendar month. | Files: `lib/ration-desk.ts` | Estimate: 25 min | Done when: same-month repeats are refused without state changes, next-month distributions are allowed, and saved/restored history still enforces the limit.
+- [ ] 12 (R20): Deduct the full package and record a successful distribution only after all refusal checks pass. | Files: `lib/ration-desk.ts` | Estimate: 25 min | Done when: every item is reduced by exactly its package amount on success and a refused attempt changes neither stock nor distribution history.
+- [ ] 13 (R21): Assign and persist monthly slip numbers using the distribution date. | Files: `lib/ration-desk.ts` | Estimate: 25 min | Done when: successful distributions receive monthly sequence values and the next calendar month starts at slip `1`; the returned slip follows the existing contract.
+- [ ] 14 (R16-R21): Add the volunteer distribution screen. | Files: `app/page.tsx` | Estimate: 30 min | Done when: a volunteer can submit a family's CNIC and distribution date, sees a clear refusal or successful slip/package result, and saved desk data preserves distribution history.
+- [ ] Last (R16-R21): run `npm test` and `npm run build`; keep the spec status Checked until successful merge | Files: `specs/03-distribution-day/spec.md` | Estimate: 30 min | Done when: both commands are green; change the spec status to Done only after the feature is successfully merged.
