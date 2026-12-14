@@ -6,6 +6,7 @@ import {
   createRationDesk,
   maskCnic,
   type FamilyInput,
+  type Family,
   type RationDesk,
   type Status,
 } from "@/lib/ration-desk";
@@ -16,15 +17,31 @@ export default function Home() {
   const [desk, setDesk] = useState<RationDesk>(() => createRationDesk());
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status | null>(null);
+  const [families, setFamilies] = useState<Family[]>([]);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
+    if (!saved) {
+      setFamilies([]);
+      return;
+    }
 
     try {
-      setDesk(createRationDesk(JSON.parse(saved)));
+      const restoredDesk = createRationDesk(JSON.parse(saved));
+      setDesk(restoredDesk);
+
+      const restoredData = restoredDesk.getData();
+      if (
+        restoredData &&
+        typeof restoredData === "object" &&
+        "families" in restoredData &&
+        Array.isArray(restoredData.families)
+      ) {
+        setFamilies(restoredData.families as Family[]);
+      }
     } catch {
       window.localStorage.removeItem(STORAGE_KEY);
+      setFamilies([]);
     }
   }, []);
 
@@ -48,7 +65,15 @@ export default function Home() {
     }
 
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
-    setDesk(desk);
+    const savedData = desk.getData();
+    if (
+      savedData &&
+      typeof savedData === "object" &&
+      "families" in savedData &&
+      Array.isArray(savedData.families)
+    ) {
+      setFamilies(savedData.families as Family[]);
+    }
     setStatus(result.status);
     setMessage(`Registration saved for ${maskCnic(input.cnic)}.`);
   }
@@ -99,6 +124,19 @@ export default function Home() {
 
       {status && <p>Status: {status}</p>}
       {message && <p>{message}</p>}
+
+      {families.length > 0 && (
+        <section>
+          <h2>Registered families</h2>
+          <ul>
+            {families.map((family) => (
+              <li key={family.cnic}>
+                {family.name} - {maskCnic(family.cnic)} - {family.status}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }
