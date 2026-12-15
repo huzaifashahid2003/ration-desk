@@ -13,6 +13,7 @@ import {
 } from "@/lib/ration-desk";
 import { DistributionSection } from "@/app/distribution-section";
 import { StockSection } from "@/app/stock-section";
+import { MonthlyReportSection } from "@/app/monthly-report-section";
 
 const STORAGE_KEY = "ration-desk-data";
 
@@ -173,6 +174,7 @@ export default function Home() {
 
       <DistributionSection desk={desk} onSaved={handleDeskSaved} />
       <StockSection desk={desk} onAddStock={handleAddStock} />
+      <MonthlyReportSection desk={desk} />
     </main>
   );
 }

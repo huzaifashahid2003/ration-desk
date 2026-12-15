@@ -382,8 +382,76 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         package: { ...packageForFamily },
       };
     },
-    getMonthlyReport(_month: string): MonthlyReport {
-      throw new Error("Monthly reporting is not implemented.");
+    getMonthlyReport(month: string): MonthlyReport {
+      const byArea: Record<Area, number> = {
+        "Naya Nazimabad": 0,
+        Orangi: 0,
+        Korangi: 0,
+        Lyari: 0,
+        Malir: 0,
+      };
+      const stockUsed: Record<Item, number> = {
+        flour: 0,
+        rice: 0,
+        sugar: 0,
+        oil: 0,
+        daal: 0,
+      };
+
+      if (
+        typeof month !== "string" ||
+        !/^(\d{4})-(0[1-9]|1[0-2])$/.test(month)
+      ) {
+        return {
+          familiesServed: 0,
+          byArea,
+          stockUsed,
+          notServed: families
+            .filter((family) => family.status === "eligible")
+            .map((family) => family.cnic),
+        };
+      }
+
+      const monthlyDistributions = distributions.filter(
+        (distribution) => distribution.date.slice(0, 7) === month,
+      );
+      const servedCnicSet = new Set(
+        monthlyDistributions.map((distribution) => distribution.cnic),
+      );
+
+      for (const cnic of servedCnicSet) {
+        const family = getFamily(cnic);
+        if (family && (AREAS as readonly string[]).includes(family.area)) {
+          byArea[family.area as Area] += 1;
+        }
+      }
+
+      for (const distribution of monthlyDistributions) {
+        for (const item of ITEMS) {
+          stockUsed[item] += distribution.package[item];
+        }
+      }
+
+      const servedCnicSetForMissed = new Set(
+        distributions
+          .filter(
+            (distribution) => distribution.date.slice(0, 7) === month,
+          )
+          .map((distribution) => distribution.cnic),
+      );
+
+      return {
+        familiesServed: servedCnicSet.size,
+        byArea,
+        stockUsed,
+        notServed: families
+          .filter(
+            (family) =>
+              family.status === "eligible" &&
+              !servedCnicSetForMissed.has(family.cnic),
+          )
+          .map((family) => family.cnic),
+      };
     },
     getData(): DeskData {
       const data = {
