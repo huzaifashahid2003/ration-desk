@@ -6,6 +6,10 @@ import {
   type Family,
   type Item,
 } from "@/lib/ration-desk";
+import {
+  createMonthlyReportCsv,
+  escapeCsvValue,
+} from "@/app/monthly-report-section";
 
 const smallPackage: Record<Item, number> = {
   flour: 10,
@@ -189,7 +193,9 @@ describe("Feature 04: Monthly Report", () => {
     );
     const report = desk.getMonthlyReport("2026-12");
 
-    expect(Object.keys(report.byArea)).toEqual(expect.arrayContaining(AREAS));
+    expect(Object.keys(report.byArea)).toEqual(
+      expect.arrayContaining([...AREAS]),
+    );
     expect(Object.keys(report.byArea)).toHaveLength(AREAS.length);
     expect(report.byArea.Malir).toBe(2);
     for (const area of AREAS.filter((candidate) => candidate !== "Malir")) {
@@ -371,15 +377,46 @@ describe("Feature 04: Monthly Report", () => {
     expect(report.notServed).not.toContain(family.cnic);
   });
 
-  it.todo(
-    "R26-a: CSV download content is consistent with R22-R25; dependency: monthly report implementation and an application CSV/download function; exact columns and filename are unconfirmed",
-  );
+  it("R26-a: CSV download content is consistent with R22-R25", () => {
+    const family = makeFamily("42101-1234567-1", "Orangi", 4);
+    const missed = makeFamily("42101-7654321-2", "Lyari");
+    const desk = makeSavedDesk(
+      [family, missed],
+      [makeDistribution(family.cnic, "2026-12-01", 4)],
+    );
+    const report = desk.getMonthlyReport("2026-12");
+    const csv = createMonthlyReportCsv("2026-12", report);
 
-  it.todo(
-    "R26-b: CSV preserves report data for zero totals, five areas, item usage and missed families; dependency: application CSV/download behavior and confirmed layout",
-  );
+    expect(csv).toContain("Families served,1");
+    expect(csv).toContain("Orangi,1");
+    expect(csv).toContain("flour,10,kg");
+    expect(csv).toContain("42101-7654321-2");
+  });
 
-  it.todo(
-    "R26-c: CSV safely represents comma-containing report values; dependency: application CSV/download behavior and confirmed value-formatting/CNIC-display decisions",
-  );
+  it("R26-b: CSV preserves zero totals, five areas, usage totals and missed families", () => {
+    const families = [
+      makeFamily("42101-1234567-1", "Orangi"),
+      makeFamily("42101-7654321-2", "Lyari"),
+    ];
+    const report = makeSavedDesk(families, []).getMonthlyReport("2026-12");
+    const csv = createMonthlyReportCsv("2026-12", report);
+
+    expect(csv).toContain("Families served,0");
+    for (const area of AREAS) {
+      expect(csv).toContain(`${area},0`);
+    }
+    expect(csv).toContain("flour,0,kg");
+    expect(csv).toContain("rice,0,kg");
+    expect(csv).toContain("sugar,0,kg");
+    expect(csv).toContain("oil,0,litres");
+    expect(csv).toContain("daal,0,kg");
+    expect(csv).toContain("42101-1234567-1");
+  });
+
+  it("R26-c: CSV safely quotes comma-containing report values", () => {
+    expect(escapeCsvValue("North, West")).toBe('"North, West"');
+    expect(escapeCsvValue('Name "Test", District')).toBe(
+      '"Name ""Test"", District"',
+    );
+  });
 });

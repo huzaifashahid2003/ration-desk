@@ -1,7 +1,7 @@
 # Spec: Monthly Report
 
 - Feature: 04 Monthly Report
-- Status: Draft
+- Status: Checked
 <!-- Draft = being written. Checked = you checked it against the brief. Done = merged. -->
 
 > A spec says WHAT and WHY. Do not write code, file names or libraries here.
