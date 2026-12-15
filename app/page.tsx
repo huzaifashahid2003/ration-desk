@@ -113,59 +113,112 @@ export default function Home() {
   }
 
   return (
-    <main>
-      <h1>Ration Desk</h1>
-      <form onSubmit={handleSubmit}>
-        <label>
-          Head of family name
-          <input name="name" required />
-        </label>
+    <main className="app-shell">
+      <header className="app-header">
+        <div className="brand-mark" aria-hidden="true">
+          RD
+        </div>
+        <div className="app-heading">
+          <p className="eyebrow">COMMUNITY SUPPORT · KARACHI</p>
+          <h1>Ration Desk</h1>
+          <p className="app-subtitle">
+            Monthly essentials, managed with care.
+          </p>
+        </div>
+        <span className="header-badge">Welfare desk</span>
+      </header>
 
-        <label>
-          CNIC
-          <input name="cnic" placeholder="42101-1234567-1" required />
-        </label>
+      <section className="registration-section" aria-labelledby="registration-title">
+        <div className="section-heading">
+          <p className="section-kicker">Family management</p>
+          <h2 id="registration-title">Register a family</h2>
+          <p>Enter household details to check eligibility and save a registration.</p>
+        </div>
+        <form className="registration-form" onSubmit={handleSubmit}>
+          <label>
+            Head of family name
+            <input name="name" autoComplete="name" required />
+          </label>
 
-        <label>
-          Phone
-          <input name="phone" placeholder="03001234567" required />
-        </label>
+          <label>
+            CNIC
+            <input
+              name="cnic"
+              placeholder="42101-1234567-1"
+              autoComplete="off"
+              required
+            />
+          </label>
 
-        <label>
-          Area
-          <select name="area" required>
-            <option value="">Select an area</option>
-            {AREAS.map((area) => (
-              <option key={area} value={area}>
-                {area}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label>
+            Phone
+            <input
+              name="phone"
+              placeholder="03001234567"
+              type="tel"
+              autoComplete="tel"
+              required
+            />
+          </label>
 
-        <label>
-          Family members
-          <input name="members" type="number" min="1" max="20" required />
-        </label>
+          <label>
+            Area
+            <select name="area" required defaultValue="">
+              <option value="">Select an area</option>
+              {AREAS.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label>
-          Monthly income
-          <input name="income" type="number" step="1" required />
-        </label>
+          <label>
+            Family members
+            <input name="members" type="number" min="1" max="20" required />
+          </label>
 
-        <button type="submit">Register family</button>
-      </form>
+          <label>
+            Monthly income
+            <input name="income" type="number" step="1" required />
+          </label>
 
-      {status && <p>Status: {status}</p>}
-      {message && <p>{message}</p>}
+          <button type="submit">Register family</button>
+        </form>
+      </section>
+
+      {status && (
+        <p className="eligibility-status">
+          Eligibility status <strong>{status}</strong>
+        </p>
+      )}
+      {message && (
+        <p
+          className={`form-feedback ${status ? "is-success" : "is-error"}`}
+          role={status ? "status" : "alert"}
+          aria-live={status ? "polite" : "assertive"}
+        >
+          {message}
+        </p>
+      )}
 
       {families.length > 0 && (
-        <section>
-          <h2>Registered families</h2>
+        <section
+          className="registered-families"
+          aria-labelledby="registered-families-title"
+        >
+          <div className="section-heading">
+            <p className="section-kicker">Household records</p>
+            <h2 id="registered-families-title">Registered families</h2>
+          </div>
           <ul>
             {families.map((family) => (
               <li key={family.cnic}>
-                {family.name} - {maskCnic(family.cnic)} - {family.status}
+                <span className="family-name">{family.name}</span>
+                <span className="family-cnic">{maskCnic(family.cnic)}</span>
+                <span className={`family-status status-${family.status}`}>
+                  {family.status.replace("_", " ")}
+                </span>
               </li>
             ))}
           </ul>
