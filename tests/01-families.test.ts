@@ -271,13 +271,13 @@ describe("Families", () => {
     expect(secondDesk.getFamily("42101-1234567-1")).toBeUndefined();
   });
 
-  it("API contract: stock, distribution and report methods are explicit unavailable stubs", () => {
+  it("API contract: stock methods are available while distribution and report remain unavailable", () => {
     const desk = createRationDesk();
 
-    expect(desk.addStock("flour", 10)).toMatchObject({ ok: false });
+    expect(desk.addStock("flour", 10)).toMatchObject({ ok: true });
+    expect(desk.getStock().flour).toBe(10);
+    expect(() => desk.getLowStockItems()).not.toThrow();
     expect(desk.distribute("42101-1234567-1", "2026-12-14")).toMatchObject({ ok: false });
-    expect(() => desk.getStock()).toThrow(/not implemented/i);
-    expect(() => desk.getLowStockItems()).toThrow(/not implemented/i);
     expect(() => desk.getMonthlyReport("2026-12")).toThrow(/not implemented/i);
   });
 });

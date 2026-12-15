@@ -46,6 +46,13 @@ export type MonthlyReport = {
   notServed: string[]; // CNICs of eligible families not served in this month, in the order they were registered
 };
 
+type DistributionRecord = {
+  cnic: string;
+  date: string;
+  slip: string;
+  package: Record<Item, number>;
+};
+
 /** All saved data. The page saves this (for example in localStorage) and gives it back next time. */
 export type DeskData = unknown;
 
@@ -68,9 +75,78 @@ export function maskCnic(cnic: string): string {
 }
 
 export function getPackageForFamilySize(
-  _members: number,
+  members: number,
 ): Record<Item, number> {
-  throw new Error("Package calculation is not implemented.");
+  const smallPackage: Record<Item, number> = {
+    flour: 10,
+    rice: 5,
+    sugar: 2,
+    oil: 2,
+    daal: 2,
+  };
+  const largePackage: Record<Item, number> = {
+    flour: 20,
+    rice: 10,
+    sugar: 4,
+    oil: 4,
+    daal: 4,
+  };
+
+  return { ...(members <= 4 ? smallPackage : largePackage) };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function isValidDistributionDate(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12) return false;
+
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [
+    31,
+    leapYear ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
+  return day >= 1 && day <= daysInMonth[month - 1];
+}
+
+function isDistributionRecord(value: unknown): value is DistributionRecord {
+  if (!isRecord(value) || !isRecord(value.package)) return false;
+  const quantities = value.package;
+  const slipNumber = Number(value.slip);
+
+  return (
+    typeof value.cnic === "string" &&
+    /^\d{5}-\d{7}-\d$/.test(value.cnic) &&
+    isValidDistributionDate(value.date) &&
+    typeof value.slip === "string" &&
+    /^\d+$/.test(value.slip) &&
+    Number.isSafeInteger(slipNumber) &&
+    slipNumber > 0 &&
+    ITEMS.every(
+      (item) =>
+        typeof quantities[item] === "number" &&
+        Number.isInteger(quantities[item]) &&
+        quantities[item] > 0,
+    )
+  );
 }
 
 /**
@@ -78,7 +154,11 @@ export function getPackageForFamilySize(
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  type SavedData = { families?: Family[] };
+  type SavedData = {
+    families?: Family[];
+    stock?: Record<string, unknown>;
+    distributions?: unknown[];
+  };
 
   const savedObject =
     saved && typeof saved === "object" ? (saved as SavedData) : {};
@@ -100,6 +180,35 @@ export function createRationDesk(saved?: DeskData): RationDesk {
           ),
         )
         .map((family) => ({ ...family }))
+    : [];
+  const stock: Record<Item, number> = {
+    flour: 0,
+    rice: 0,
+    sugar: 0,
+    oil: 0,
+    daal: 0,
+  };
+  if (savedObject.stock && typeof savedObject.stock === "object") {
+    for (const item of ITEMS) {
+      const quantity = savedObject.stock[item];
+      if (
+        typeof quantity === "number" &&
+        Number.isInteger(quantity) &&
+        quantity >= 0
+      ) {
+        stock[item] = quantity;
+      }
+    }
+  }
+  const distributions: DistributionRecord[] = Array.isArray(
+    savedObject.distributions,
+  )
+    ? savedObject.distributions
+        .filter(isDistributionRecord)
+        .map((distribution) => ({
+          ...distribution,
+          package: { ...distribution.package },
+        }))
     : [];
 
   const getFamily = (cnic: string): Family | undefined =>
@@ -174,27 +283,120 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   return {
     registerFamily,
     getFamily,
-    addStock(_item: string, _quantity: number): Result {
-      return { ok: false, error: "Stock management is not implemented." };
+    addStock(item: string, quantity: number): Result {
+      const stockItem = ITEMS.find((candidate) => candidate === item);
+      if (!stockItem) {
+        return { ok: false, error: "Unknown stock item." };
+      }
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        return {
+          ok: false,
+          error: "Stock quantity must be a positive whole number.",
+        };
+      }
+
+      stock[stockItem] += quantity;
+      return { ok: true };
     },
     getStock(): Record<Item, number> {
-      throw new Error("Stock management is not implemented.");
+      return { ...stock };
     },
     getLowStockItems(): Item[] {
-      throw new Error("Low-stock reporting is not implemented.");
+      // Provisional R14 draft threshold; pending client confirmation.
+      return ITEMS.filter((item) => stock[item] === 0);
     },
-    distribute(_cnic: string, _date: string): Result<{
+    distribute(cnic: string, date: string): Result<{
       slip: string;
       package: Record<Item, number>;
     }> {
-      return { ok: false, error: "Distribution is not implemented." };
+      if (typeof cnic !== "string" || !/^\d{5}-\d{7}-\d$/.test(cnic)) {
+        return { ok: false, error: "CNIC is not registered." };
+      }
+
+      const family = getFamily(cnic);
+      if (!family) {
+        return { ok: false, error: "CNIC is not registered." };
+      }
+
+      if (family.status !== "eligible") {
+        return {
+          ok: false,
+          error: `Family is not eligible for ration (status: ${family.status}).`,
+        };
+      }
+
+      if (!isValidDistributionDate(date)) {
+        return {
+          ok: false,
+          error: "Distribution date must be a valid date in YYYY-MM-DD format.",
+        };
+      }
+
+      const distributionMonth = date.slice(0, 7);
+      if (
+        distributions.some(
+          (distribution) =>
+            distribution.cnic === cnic &&
+            distribution.date.slice(0, 7) === distributionMonth,
+        )
+      ) {
+        return {
+          ok: false,
+          error: "Family already received ration this calendar month.",
+        };
+      }
+
+      const packageForFamily = getPackageForFamilySize(family.members);
+      const insufficientItem = ITEMS.find(
+        (item) => stock[item] < packageForFamily[item],
+      );
+      if (insufficientItem) {
+        return {
+          ok: false,
+          error: `Insufficient stock: ${insufficientItem}.`,
+        };
+      }
+
+      const nextSlip =
+        distributions.reduce((highest, distribution) => {
+          if (distribution.date.slice(0, 7) !== distributionMonth) {
+            return highest;
+          }
+          return Math.max(highest, Number(distribution.slip));
+        }, 0) + 1;
+      const slip = String(nextSlip);
+
+      for (const item of ITEMS) {
+        stock[item] -= packageForFamily[item];
+      }
+      distributions.push({
+        cnic,
+        date,
+        slip,
+        package: { ...packageForFamily },
+      });
+
+      return {
+        ok: true,
+        slip,
+        package: { ...packageForFamily },
+      };
     },
     getMonthlyReport(_month: string): MonthlyReport {
       throw new Error("Monthly reporting is not implemented.");
     },
     getData(): DeskData {
-      return {
+      const data = {
         families: families.map((family) => ({ ...family })),
+        stock: { ...stock },
+      };
+      if (distributions.length === 0) return data;
+      return {
+        ...data,
+        distributions: distributions.map((distribution) => ({
+          ...distribution,
+          package: { ...distribution.package },
+        })),
       };
     },
   };

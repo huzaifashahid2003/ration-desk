@@ -73,3 +73,4 @@ Volunteers need to give the correct monthly ration to the right families and kee
 - v1 (2026-12-14): first draft based on the client brief and supplied calendar-month and monthly-reset answers.
 - v2 (2026-12-14): verified R16-R21 against the client brief; clarified refusal invariants and stock sufficiency boundaries.
 - v3 (2026-12-14): added the family-size case just below the Small-package upper boundary.
+- v4 (2026-12-15): implemented and verified R16-R21. Added valid calendar-date validation as an implementation edge case; it does not change the approved calendar-month rule. Kept slip numbering as plain integers and the R14 low-stock threshold outside Feature 03 scope.

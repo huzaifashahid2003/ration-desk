@@ -14,8 +14,11 @@ Persist successful distribution history so monthly limits and slip numbering rem
 | File | New or changed | What it does |
 |---|---|---|
 | `lib/ration-desk.ts` | Changed | Implement distribution validation, monthly history, package stock checks, deductions and slip allocation through the existing contract. |
-| `app/page.tsx` | Changed | Add the volunteer distribution form and show a clear refusal or successful distribution result. |
-| `tests/03-distribution-day.test.ts` | New | Cover all 24 acceptance criteria in 25 tests, including an additional persistence test for R18-b. |
+| `app/page.tsx` | Changed | Integrate the distribution form and stock refresh into the existing application. |
+| `app/distribution-section.tsx` | New | Render the distribution form, refusal/status feedback and complete masked-CNIC success slip. |
+| `app/globals.css` | Changed | Style the distribution form and slip using existing project conventions. |
+| `tests/03-Distributionday.test.ts` | New/Existing | Cover R16-R21 business rules, refusal invariants, persistence and monthly/slip boundaries. |
+| `tests/03-distribution-ui.test.ts` | New | Verify distribution form fields and complete masked-CNIC slip markup. |
 
 ## 3. Data
 Persist successful distribution records alongside existing family and stock data. Refused attempts do not create records.
@@ -44,31 +47,31 @@ The volunteer enters or selects a family's CNIC and the distribution date, then 
 ## 6. Test plan
 | Test name | Checks criterion | Test file |
 |---|---|---|
-| `R16-a: accepts eligible family at Rs 7,999 per person` | R16-a | `tests/03-distribution-day.test.ts` |
-| `R16-b: accepts eligible family at Rs 8,000 per person` | R16-b | `tests/03-distribution-day.test.ts` |
-| `R16-c: refuses review family at Rs 8,001 without side effects` | R16-c | `tests/03-distribution-day.test.ts` |
-| `R16-d: refuses review family at Rs 11,999 without side effects` | R16-d | `tests/03-distribution-day.test.ts` |
-| `R16-e: refuses review family at Rs 12,000 without side effects` | R16-e | `tests/03-distribution-day.test.ts` |
-| `R16-f: refuses not-eligible family at Rs 12,001 without side effects` | R16-f | `tests/03-distribution-day.test.ts` |
-| `R17-a: accepts a registered eligible CNIC` | R17-a | `tests/03-distribution-day.test.ts` |
-| `R17-b: refuses an unregistered CNIC without side effects` | R17-b | `tests/03-distribution-day.test.ts` |
-| `R18-a: accepts the first distribution in December` | R18-a | `tests/03-distribution-day.test.ts` |
-| `R18-b: refuses a second December distribution without side effects` | R18-b | `tests/03-distribution-day.test.ts` |
-| `R18-b-persistence: keeps the monthly limit after restoring saved data` | R18-b | `tests/03-distribution-day.test.ts` |
-| `R18-c: accepts a distribution on the first day of the next month` | R18-c | `tests/03-distribution-day.test.ts` |
-| `R19-a: accepts a Small package with exactly sufficient stock` | R19-a | `tests/03-distribution-day.test.ts` |
-| `R19-b: refuses when flour is one kg short` | R19-b | `tests/03-distribution-day.test.ts` |
-| `R19-c: accepts when every item is one unit above package need` | R19-c | `tests/03-distribution-day.test.ts` |
-| `R19-d: refuses when oil is one litre short` | R19-d | `tests/03-distribution-day.test.ts` |
-| `R19-e: refuses when rice is one kg short` | R19-e | `tests/03-distribution-day.test.ts` |
-| `R19-f: refuses when sugar is one kg short` | R19-f | `tests/03-distribution-day.test.ts` |
-| `R19-g: refuses when daal is one kg short` | R19-g | `tests/03-distribution-day.test.ts` |
-| `R19-h: accepts a Large package with exactly sufficient stock` | R19-h | `tests/03-distribution-day.test.ts` |
-| `R19-i: accepts the Small package for 3 family members` | R19-i | `tests/03-distribution-day.test.ts` |
-| `R20-a: deducts the exact full Small package from stock` | R20-a | `tests/03-distribution-day.test.ts` |
-| `R21-a: assigns slip 1 to the first monthly distribution` | R21-a | `tests/03-distribution-day.test.ts` |
-| `R21-b: assigns slip 2 to the next monthly distribution` | R21-b | `tests/03-distribution-day.test.ts` |
-| `R21-c: resets slip numbering to 1 in the next month by distribution date` | R21-c | `tests/03-distribution-day.test.ts` |
+| `R16-a: accepts eligible family at Rs 7,999 per person` | R16-a | `tests/03-Distributionday.test.ts` |
+| `R16-b: accepts eligible family at Rs 8,000 per person` | R16-b | `tests/03-Distributionday.test.ts` |
+| `R16-c: refuses review family at Rs 8,001 without side effects` | R16-c | `tests/03-Distributionday.test.ts` |
+| `R16-d: refuses review family at Rs 11,999 without side effects` | R16-d | `tests/03-Distributionday.test.ts` |
+| `R16-e: refuses review family at Rs 12,000 without side effects` | R16-e | `tests/03-Distributionday.test.ts` |
+| `R16-f: refuses not-eligible family at Rs 12,001 without side effects` | R16-f | `tests/03-Distributionday.test.ts` |
+| `R17-a: accepts a registered eligible CNIC` | R17-a | `tests/03-Distributionday.test.ts` |
+| `R17-b: refuses an unregistered CNIC without side effects` | R17-b | `tests/03-Distributionday.test.ts` |
+| `R18-a: accepts the first distribution in December` | R18-a | `tests/03-Distributionday.test.ts` |
+| `R18-b: refuses a second December distribution without side effects` | R18-b | `tests/03-Distributionday.test.ts` |
+| `R18-b-persistence: keeps the monthly limit after restoring saved data` | R18-b | `tests/03-Distributionday.test.ts` |
+| `R18-c: accepts a distribution on the first day of the next month` | R18-c | `tests/03-Distributionday.test.ts` |
+| `R19-a: accepts a Small package with exactly sufficient stock` | R19-a | `tests/03-Distributionday.test.ts` |
+| `R19-b: refuses when flour is one kg short` | R19-b | `tests/03-Distributionday.test.ts` |
+| `R19-c: accepts when every item is one unit above package need` | R19-c | `tests/03-Distributionday.test.ts` |
+| `R19-d: refuses when oil is one litre short` | R19-d | `tests/03-Distributionday.test.ts` |
+| `R19-e: refuses when rice is one kg short` | R19-e | `tests/03-Distributionday.test.ts` |
+| `R19-f: refuses when sugar is one kg short` | R19-f | `tests/03-Distributionday.test.ts` |
+| `R19-g: refuses when daal is one kg short` | R19-g | `tests/03-Distributionday.test.ts` |
+| `R19-h: accepts a Large package with exactly sufficient stock` | R19-h | `tests/03-Distributionday.test.ts` |
+| `R19-i: accepts the Small package for 3 family members` | R19-i | `tests/03-Distributionday.test.ts` |
+| `R20-a: deducts the exact full Small package from stock` | R20-a | `tests/03-Distributionday.test.ts` |
+| `R21-a: assigns slip 1 to the first monthly distribution` | R21-a | `tests/03-Distributionday.test.ts` |
+| `R21-b: assigns slip 2 to the next monthly distribution` | R21-b | `tests/03-Distributionday.test.ts` |
+| `R21-c: resets slip numbering to 1 in the next month by distribution date` | R21-c | `tests/03-Distributionday.test.ts` |
 
 ## 7. Risks
 - Distribution depends on Feature 02 stock operations; unfinished stock behavior will block integration tests.
