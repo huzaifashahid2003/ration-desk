@@ -271,13 +271,30 @@ describe("Families", () => {
     expect(secondDesk.getFamily("42101-1234567-1")).toBeUndefined();
   });
 
-  it("API contract: stock methods are available while distribution and report remain unavailable", () => {
+  it("API contract: stock and monthly report methods are available", () => {
     const desk = createRationDesk();
 
     expect(desk.addStock("flour", 10)).toMatchObject({ ok: true });
     expect(desk.getStock().flour).toBe(10);
     expect(() => desk.getLowStockItems()).not.toThrow();
     expect(desk.distribute("42101-1234567-1", "2026-12-14")).toMatchObject({ ok: false });
-    expect(() => desk.getMonthlyReport("2026-12")).toThrow(/not implemented/i);
+    expect(desk.getMonthlyReport("2026-12")).toMatchObject({
+      familiesServed: 0,
+      byArea: {
+        "Naya Nazimabad": 0,
+        Orangi: 0,
+        Korangi: 0,
+        Lyari: 0,
+        Malir: 0,
+      },
+      stockUsed: {
+        flour: 0,
+        rice: 0,
+        sugar: 0,
+        oil: 0,
+        daal: 0,
+      },
+      notServed: [],
+    });
   });
 });
