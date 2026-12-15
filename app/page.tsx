@@ -10,6 +10,7 @@ import {
   type RationDesk,
   type Status,
 } from "@/lib/ration-desk";
+import { StockSection } from "@/app/stock-section";
 
 const STORAGE_KEY = "ration-desk-data";
 
@@ -78,6 +79,27 @@ export default function Home() {
     setMessage(`Registration saved for ${maskCnic(input.cnic)}.`);
   }
 
+  function handleAddStock(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const item = String(form.get("item") ?? "");
+    const quantity = Number(form.get("quantity"));
+    const result = desk.addStock(item, quantity);
+
+    if (!result.ok) {
+      setStatus(null);
+      setMessage(result.error);
+      return;
+    }
+
+    const savedData = desk.getData();
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+    setDesk(createRationDesk(savedData));
+    setStatus(null);
+    setMessage(`Stock updated for ${item}.`);
+    event.currentTarget.reset();
+  }
+
   return (
     <main>
       <h1>Ration Desk</h1>
@@ -137,6 +159,8 @@ export default function Home() {
           </ul>
         </section>
       )}
+
+      <StockSection desk={desk} onAddStock={handleAddStock} />
     </main>
   );
 }

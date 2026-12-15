@@ -68,9 +68,24 @@ export function maskCnic(cnic: string): string {
 }
 
 export function getPackageForFamilySize(
-  _members: number,
+  members: number,
 ): Record<Item, number> {
-  throw new Error("Package calculation is not implemented.");
+  const smallPackage: Record<Item, number> = {
+    flour: 10,
+    rice: 5,
+    sugar: 2,
+    oil: 2,
+    daal: 2,
+  };
+  const largePackage: Record<Item, number> = {
+    flour: 20,
+    rice: 10,
+    sugar: 4,
+    oil: 4,
+    daal: 4,
+  };
+
+  return { ...(members <= 4 ? smallPackage : largePackage) };
 }
 
 /**
@@ -78,7 +93,10 @@ export function getPackageForFamilySize(
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  type SavedData = { families?: Family[] };
+  type SavedData = {
+    families?: Family[];
+    stock?: Record<string, unknown>;
+  };
 
   const savedObject =
     saved && typeof saved === "object" ? (saved as SavedData) : {};
@@ -101,6 +119,25 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         )
         .map((family) => ({ ...family }))
     : [];
+  const stock: Record<Item, number> = {
+    flour: 0,
+    rice: 0,
+    sugar: 0,
+    oil: 0,
+    daal: 0,
+  };
+  if (savedObject.stock && typeof savedObject.stock === "object") {
+    for (const item of ITEMS) {
+      const quantity = savedObject.stock[item];
+      if (
+        typeof quantity === "number" &&
+        Number.isInteger(quantity) &&
+        quantity >= 0
+      ) {
+        stock[item] = quantity;
+      }
+    }
+  }
 
   const getFamily = (cnic: string): Family | undefined =>
     families.find((family) => family.cnic === cnic);
@@ -174,14 +211,27 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   return {
     registerFamily,
     getFamily,
-    addStock(_item: string, _quantity: number): Result {
-      return { ok: false, error: "Stock management is not implemented." };
+    addStock(item: string, quantity: number): Result {
+      const stockItem = ITEMS.find((candidate) => candidate === item);
+      if (!stockItem) {
+        return { ok: false, error: "Unknown stock item." };
+      }
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        return {
+          ok: false,
+          error: "Stock quantity must be a positive whole number.",
+        };
+      }
+
+      stock[stockItem] += quantity;
+      return { ok: true };
     },
     getStock(): Record<Item, number> {
-      throw new Error("Stock management is not implemented.");
+      return { ...stock };
     },
     getLowStockItems(): Item[] {
-      throw new Error("Low-stock reporting is not implemented.");
+      // Provisional R14 draft threshold; pending client confirmation.
+      return ITEMS.filter((item) => stock[item] === 0);
     },
     distribute(_cnic: string, _date: string): Result<{
       slip: string;
@@ -195,6 +245,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getData(): DeskData {
       return {
         families: families.map((family) => ({ ...family })),
+        stock: { ...stock },
       };
     },
   };
