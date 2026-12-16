@@ -34,7 +34,7 @@ function makeFamily(
   status: Family["status"] = "eligible",
 ): Family {
   return {
-    name: "Test Family",
+    name: "TestFamily",
     cnic,
     phone: "03001234567",
     area,
@@ -345,7 +345,7 @@ describe("Feature 04: Monthly Report", () => {
     const desk = createRationDesk();
     const cnic = "42101-1234567-1";
     const registered = desk.registerFamily({
-      name: "Test Family",
+      name: "TestFamily",
       cnic,
       phone: "03001234567",
       area: "Orangi",

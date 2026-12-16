@@ -28,7 +28,7 @@ describe("Distribution Day screen", () => {
       slip: "1",
       date: "2026-12-01",
       family: {
-        name: "Amina Khan",
+        name: "Amina",
         cnic: "42101-1234567-1",
         phone: "03001234567",
         area: "Korangi",
@@ -50,7 +50,7 @@ describe("Distribution Day screen", () => {
 
     expect(markup).toContain("Slip number");
     expect(markup).toContain(">1</dd>");
-    expect(markup).toContain("Amina Khan");
+    expect(markup).toContain("Amina");
     expect(markup).toContain("42101-*******-1");
     expect(markup).not.toContain("42101-1234567-1");
     expect(markup).toContain("Korangi");

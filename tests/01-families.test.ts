@@ -3,7 +3,7 @@ import { createRationDesk, maskCnic } from "@/lib/ration-desk";
 import type { FamilyInput } from "@/lib/ration-desk";
 
 const familyInput = (overrides: Partial<FamilyInput> = {}): FamilyInput => ({
-  name: "Amina Khan",
+  name: "Amina",
   cnic: "42101-1234567-1",
   phone: "03001234567",
   area: "Korangi",
@@ -15,10 +15,10 @@ const familyInput = (overrides: Partial<FamilyInput> = {}): FamilyInput => ({
 describe("Families", () => {
   it("R1-a: saves the submitted head of family name", () => {
     const desk = createRationDesk();
-    const result = desk.registerFamily(familyInput({ name: "Amina Khan" }));
+    const result = desk.registerFamily(familyInput({ name: "Amina" }));
 
     expect(result.ok).toBe(true);
-    expect(desk.getFamily("42101-1234567-1")?.name).toBe("Amina Khan");
+    expect(desk.getFamily("42101-1234567-1")?.name).toBe("Amina");
   });
 
   it("R1-b: rejects a registration with no head name", () => {
@@ -27,6 +27,61 @@ describe("Families", () => {
 
     expect(result.ok).toBe(false);
     expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
+  });
+
+  it("R1-c: accepts alphabetic names and trims leading or trailing whitespace", () => {
+    const desk = createRationDesk();
+
+    expect(desk.registerFamily(familyInput({ name: "Amina" }))).toMatchObject({
+      ok: true,
+    });
+    expect(desk.getFamily("42101-1234567-1")?.name).toBe("Amina");
+
+    const trimmedDesk = createRationDesk();
+    expect(
+      trimmedDesk.registerFamily(familyInput({ name: "  Alice  " })),
+    ).toMatchObject({ ok: true });
+    expect(trimmedDesk.getFamily("42101-1234567-1")?.name).toBe("Alice");
+  });
+
+  it("R1-d: rejects whitespace-only, numeric, mixed, spaced, and special-character names", () => {
+    const desk = createRationDesk();
+    const invalidNames = [
+      "   ",
+      "12345",
+      "Amina1",
+      "Amina Khan",
+      "Amina-Khan",
+      "Amina_Khan",
+      "Amina!",
+    ];
+
+    for (const name of invalidNames) {
+      const result = desk.registerFamily(
+        familyInput({
+          name,
+          cnic: `42101-${String(invalidNames.indexOf(name) + 1234567).padStart(7, "0")}-1`,
+        }),
+      );
+      expect(result).toMatchObject({ ok: false });
+      if (!result.ok) {
+        expect(result.error).toMatch(
+          name.trim() === "" ? /required/i : /English letters/i,
+        );
+      }
+    }
+  });
+
+  it("R1-e: rejects a non-string name", () => {
+    const desk = createRationDesk();
+    const result = desk.registerFamily(
+      familyInput({ name: 12345 as unknown as string }),
+    );
+
+    expect(result).toMatchObject({ ok: false });
+    if (!result.ok) {
+      expect(result.error).toMatch(/English letters/i);
+    }
   });
 
   it("R2-a: accepts a CNIC in the required format", () => {
@@ -150,7 +205,7 @@ describe("Families", () => {
     const desk = createRationDesk();
     const firstResult = desk.registerFamily(familyInput());
     expect(firstResult).toMatchObject({ ok: true });
-    expect(desk.registerFamily(familyInput({ name: "Another Person" }))).toMatchObject({ ok: false });
+    expect(desk.registerFamily(familyInput({ name: "AnotherPerson" }))).toMatchObject({ ok: false });
   });
 
   it("R7-b: accepts a family with a different CNIC", () => {
@@ -162,17 +217,17 @@ describe("Families", () => {
 
   it("R7-c: leaves the existing record unchanged after a duplicate attempt", () => {
     const desk = createRationDesk();
-    const firstResult = desk.registerFamily(familyInput({ name: "Amina Khan", income: 16000 }));
+    const firstResult = desk.registerFamily(familyInput({ name: "Amina", income: 16000 }));
     expect(firstResult).toMatchObject({ ok: true });
 
     const existing = desk.getFamily("42101-1234567-1");
     expect(existing).toMatchObject({
-      name: "Amina Khan",
+      name: "Amina",
       cnic: "42101-1234567-1",
       income: 16000,
     });
 
-    const duplicateResult = desk.registerFamily(familyInput({ name: "Changed Name", income: 30000 }));
+    const duplicateResult = desk.registerFamily(familyInput({ name: "ChangedName", income: 30000 }));
     expect(duplicateResult).toMatchObject({ ok: false });
 
     expect(desk.getFamily("42101-1234567-1")).toEqual(existing);
@@ -252,12 +307,12 @@ describe("Families", () => {
 
   it("API contract: restored saved data round-trips through getData", () => {
     const desk = createRationDesk();
-    desk.registerFamily(familyInput({ name: "Amina Khan" }));
+    desk.registerFamily(familyInput({ name: "Amina" }));
 
     const restored = createRationDesk(desk.getData());
 
     expect(restored.getFamily("42101-1234567-1")).toMatchObject({
-      name: "Amina Khan",
+      name: "Amina",
       status: "eligible",
     });
   });

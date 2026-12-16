@@ -217,8 +217,26 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   const registerFamily = (
     input: FamilyInput,
   ): Result<{ status: Status }> => {
-    if (!input.name || !input.name.trim()) {
-      return { ok: false, error: "Head-of-family name is required." };
+    if (typeof input.name !== "string") {
+      return {
+        ok: false,
+        error: "Head-of-family name must contain English letters only.",
+      };
+    }
+
+    const trimmedName = input.name.trim();
+    if (!trimmedName) {
+      return {
+        ok: false,
+        error: "Head-of-family name is required.",
+      };
+    }
+
+    if (!/^[A-Za-z]+$/.test(trimmedName)) {
+      return {
+        ok: false,
+        error: "Head-of-family name must contain English letters only.",
+      };
     }
 
     if (!/^\d{5}-\d{7}-\d$/.test(input.cnic)) {
@@ -275,7 +293,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
           ? "review"
           : "not_eligible";
 
-    const family: Family = { ...input, name: input.name.trim(), status };
+    const family: Family = { ...input, name: trimmedName, status };
     families.push(family);
     return { ok: true, status };
   };

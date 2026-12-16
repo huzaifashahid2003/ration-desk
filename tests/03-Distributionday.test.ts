@@ -50,7 +50,7 @@ const tripleSmallPackage: Record<Item, number> = {
 
 function makeFamily(cnic: string, members: number, income: number): FamilyInput {
   return {
-    name: "Test Family",
+    name: "TestFamily",
     cnic,
     phone: "03001234567",
     area: "Orangi",

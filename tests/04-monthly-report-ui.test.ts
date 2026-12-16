@@ -7,7 +7,7 @@ import { AREAS, createRationDesk, getPackageForFamilySize, type Family } from "@
 describe("Monthly Report screen", () => {
   it("R22-R25: renders month selection and all report values", () => {
     const served: Family = {
-      name: "Served Family",
+      name: "ServedFamily",
       cnic: "42101-1234567-1",
       phone: "03001234567",
       area: "Orangi",
@@ -16,7 +16,7 @@ describe("Monthly Report screen", () => {
       status: "eligible",
     };
     const missed: Family = {
-      name: "Missed Family",
+      name: "MissedFamily",
       cnic: "42101-7654321-2",
       phone: "03001234568",
       area: "Lyari",

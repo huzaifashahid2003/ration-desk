@@ -137,7 +137,13 @@ export default function Home() {
         <form className="registration-form" onSubmit={handleSubmit}>
           <label>
             Head of family name
-            <input name="name" autoComplete="name" required />
+            <input
+              name="name"
+              autoComplete="name"
+              pattern="[A-Za-z]+"
+              title="Use English letters A-Z or a-z only"
+              required
+            />
           </label>
 
           <label>
