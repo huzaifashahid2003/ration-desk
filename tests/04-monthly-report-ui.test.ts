@@ -43,6 +43,9 @@ describe("Monthly Report screen", () => {
 
     expect(markup).toContain('name="month"');
     expect(markup).toContain('type="month"');
+    expect(markup).toMatch(/<input[^>]*id="report-month"/);
+    expect(markup).toMatch(/<input[^>]*name="month"/);
+    expect(markup).toMatch(/<input[^>]*type="month"/);
     expect(markup).toContain("Families served:");
     expect(markup).toContain("Families served:");
     expect(markup).toContain("<strong>1</strong>");
@@ -56,7 +59,8 @@ describe("Monthly Report screen", () => {
     expect(markup).toContain("2");
     expect(markup).toContain("litres");
     expect(markup).toContain("Missed eligible families");
-    expect(markup).toContain("42101-7654321-2");
+    expect(markup).toContain("42101-*******-2");
+    expect(markup).not.toContain("42101-7654321-2");
     expect(markup).toContain(">Download CSV</button>");
   });
 });

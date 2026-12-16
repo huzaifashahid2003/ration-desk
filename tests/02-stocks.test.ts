@@ -8,12 +8,20 @@ import {
   ITEMS,
   ITEM_UNITS,
   type RationDesk,
+  validateStockInput,
 } from "@/lib/ration-desk";
 import type { Item } from "@/lib/ration-desk";
 
-const renderStockSection = (desk: RationDesk) =>
+const renderStockSection = (
+  desk: RationDesk,
+  fieldErrors: { item?: string; quantity?: string } = {},
+) =>
   renderToStaticMarkup(
-    createElement(StockSection, { desk, onAddStock: () => {} }),
+    createElement(StockSection, {
+      desk,
+      onAddStock: () => {},
+      fieldErrors,
+    }),
   );
 
 const expectPackageForFamilySize = (
@@ -67,12 +75,15 @@ describe("Stocks", () => {
     );
   });
 
-  it("R12-h: displays exactly the five stock choices and quantity controls", () => {
+  it("R12-h: displays five stock choices, a required placeholder, and quantity controls", () => {
     const markup = renderStockSection(createRationDesk());
     const itemSelect = markup.match(/<select name="item"[^>]*>([\s\S]*?)<\/select>/)?.[1];
 
     expect(itemSelect).toBeDefined();
-    expect((itemSelect?.match(/<option\b/g) ?? []).length).toBe(ITEMS.length);
+    expect((itemSelect?.match(/<option\b/g) ?? []).length).toBe(ITEMS.length + 1);
+    expect(itemSelect).toMatch(
+      /<option value=""[^>]*>Select an item<\/option>/,
+    );
     for (const item of ITEMS) {
       expect(itemSelect).toContain(`<option value="${item}">${item}</option>`);
     }
@@ -95,6 +106,21 @@ describe("Stocks", () => {
 
     const restoredDesk = createRationDesk(desk.getData());
     expect(restoredDesk.getStock()).toEqual(savedStock);
+  });
+
+  it("R11-persistence-validation: rejects malformed saved stock instead of defaulting it", () => {
+    expect(() =>
+      createRationDesk({
+        families: [],
+        stock: { flour: -1, rice: 8, sugar: 3, oil: 4, daal: 6 },
+      }),
+    ).toThrow(/saved stock quantity for flour/i);
+    expect(() =>
+      createRationDesk({
+        families: [],
+        stock: { flour: 12, rice: "8", sugar: 3, oil: 4, daal: 6 },
+      }),
+    ).toThrow(/saved stock quantity for rice/i);
   });
 
   it("R11-isolation: keeps stock separate between desks", () => {
@@ -161,6 +187,39 @@ describe("Stocks", () => {
 
     expect(desk.addStock("sugar", 0)).toMatchObject({ ok: false });
     expect(desk.getStock()).toEqual(stockBefore);
+  });
+
+  it("R12-i: rejects invalid quantity types without changing existing stock", () => {
+    const desk = createRationDesk();
+    desk.addStock("flour", 40);
+    const stockBefore = desk.getStock();
+
+    expect(desk.addStock("flour", Number.NaN)).toMatchObject({ ok: false });
+    expect(validateStockInput("flour", "2").quantity).toMatch(/quantity/i);
+    expect(validateStockInput(2, 1).item).toMatch(/item/i);
+    expect(desk.getStock()).toEqual(stockBefore);
+  });
+
+  it("R12-j: prevents a stock total from exceeding the safe integer range", () => {
+    const desk = createRationDesk();
+
+    expect(desk.addStock("flour", Number.MAX_SAFE_INTEGER)).toMatchObject({
+      ok: true,
+    });
+    expect(desk.addStock("flour", 1)).toMatchObject({ ok: false });
+    expect(desk.getStock().flour).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it("R12-k: associates stock validation errors with their form controls", () => {
+    const markup = renderStockSection(createRationDesk(), {
+      item: "Choose an item.",
+      quantity: "Enter a whole quantity.",
+    });
+
+    expect(markup).toContain('aria-invalid="true"');
+    expect(markup).toContain('id="stock-item-error"');
+    expect(markup).toContain('id="stock-quantity-error"');
+    expect(markup).toContain("Enter a whole quantity.");
   });
 
   it("R13-a: calculates the Small package for 1 member without distribution", () => {
